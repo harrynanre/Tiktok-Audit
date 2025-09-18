@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: tiktok_audit
+      POSTGRES_USER: audit_user
+      POSTGRES_PASSWORD: audit_pass123
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U audit_user -d tiktok_audit"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    ports:
+      - "5056:5055"
+    environment:
+      DATABASE_URL: postgresql://audit_user:audit_pass123@postgres:5432/tiktok_audit
+      REDIS_URL: redis://redis:6379
+      GMAIL_CREDENTIALS: /app/gmail_creds.json
+      JWT_SECRET: supersecret123456
+      PYTHONUNBUFFERED: 1
+      GOOGLE_CLIENT_ID: 592048886121-i6o83tosagnqal3fjtqtjsd3c1651tb08.apps.googleusercontent.com
+      GOOGLE_CLIENT_SECRET: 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
+      GOOGLE_REDIRECT_URI: http://localhost:5056/oauth/google/callback
+      OAUTH_STATE_SECRET: xK9mN3pQ7rT5vW8yA2cD4fG6hJ1kL0oP
+    volumes:
+      - ./api:/app
+      - ./data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5055/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  ui:
+    build:
+      context: ./ui
+      dockerfile: Dockerfile
+    ports:
+      - "5001:5000"
+    environment:
+      REACT_APP_API_URL: http://localhost:5055
+    depends_on:
+      - api
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  postgres_data:

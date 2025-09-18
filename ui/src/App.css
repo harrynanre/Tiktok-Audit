@@ -1,0 +1,62 @@
+.ant-layout {
+  background: #f0f2f5;
+}
+
+.upload-card {
+  margin-bottom: 16px;
+}
+
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-ok {
+  background: #52c41a20;
+  color: #52c41a;
+}
+
+.status-warning {
+  background: #faad1420;
+  color: #faad14;
+}
+
+.status-error {
+  background: #ff4d4f20;
+  color: #ff4d4f;
+}
+
+.order-drawer-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+.data-column {
+  padding: 16px;
+  background: #f9f9f9;
+  border-radius: 8px;
+}
+
+.data-column h4 {
+  margin-top: 0;
+  color: #333;
+}
+
+.data-item {
+  margin: 8px 0;
+  display: flex;
+  justify-content: space-between;
+}
+
+.data-label {
+  color: #666;
+  font-size: 13px;
+}
+
+.data-value {
+  font-weight: 500;
+  color: #333;
+}
